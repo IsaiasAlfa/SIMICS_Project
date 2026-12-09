@@ -1,0 +1,16 @@
+# Prueba de instrucción ilegal: el programa NO termina con ebreak.
+# Después de la última instrucción la memoria está en cero, y la palabra
+# 0x00000000 no es una instrucción válida. Ambos cores deben detenerse con
+# "illegal or unsupported instruction 0x00000000 at 0x0000000c".
+# En el pipeline, la ilegal solo se reporta cuando llega a WB, así que las
+# instrucciones anteriores tienen que terminar primero.
+addi  x1, x0, 1             # 0x00  x1 = 1
+addi  x2, x1, 1             # 0x04  x2 = 2  (forwarding a distancia 1)
+add   x3, x1, x2            # 0x08  x3 = 3
+                            # 0x0c  0x00000000 -> ilegal
+
+# Estado final esperado:
+#   x1 = 1   x2 = 2   x3 = 3   pc = 0x0c
+#   single-cycle: 3 pasos, 3 ciclos
+#   pipeline:     3 pasos, 7 ciclos (3 de llenado + 3 instrucciones + el ciclo
+#                 en que la ilegal llega a WB, que no cuenta como paso)
