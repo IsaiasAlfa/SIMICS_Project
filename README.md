@@ -27,7 +27,9 @@ modules/
     txt_loader.py            mismo ensamblador
 targets/rv32i/programs/      programas de prueba con los valores esperados en comentarios
 run-tests.ps1                corre todas las pruebas en los dos cores y compara resultados
-reporte/informe-final.tex    informe final: diseños, plan de verificación y resultados
+informes/
+  etapa1-investigacion-riscv.pdf   Etapa 1: investigación de RISC-V y RV32I
+  etapa2-informe-final.pdf         Etapa 2: diseños, plan de verificación y resultados
 ```
 
 En `rv32-atomic.c` y `rv32-pipeline.c` falta la función `rv32_disassemble()`, que viene de la plantilla; para compilar hay que agregarla de nuevo al final del archivo.
@@ -70,4 +72,4 @@ Las 8 pruebas incluidas pasan en los dos cores. En el pipeline, los ciclos cumpl
 
 Profesor del curso: Leonardo Villalobos Arias.
 
-Durante el desarrollo se usó Claude (Anthropic) para explicaciones, revisión de código, diseño de programas de prueba y redacción del informe; el código de los cores lo escribimos nosotros. El detalle está en el anexo de uso de IA del informe.
+Durante el desarrollo se usó Claude (Anthropic) para explicaciones, revisión de código, diseño de programas de prueba y redacción del informe; el código de los cores lo escribimos nosotros. El detalle está en el anexo de uso de IA de cada informe.
