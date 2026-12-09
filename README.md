@@ -1,60 +1,64 @@
-# SIMICS_Project: dos cores RV32I en Intel Simics
+# SIMICS_Project: two RV32I cores in Intel Simics
 
-Proyecto del curso CI-0120 Arquitectura de Computadoras (Universidad de Costa Rica, II-2026).
-Se implementaron dos modelos de procesador RISC-V RV32I sobre Intel Simics:
+Course project for CI-0120 Computer Architecture (University of Costa Rica, second semester 2026).
+We implemented two RISC-V RV32I processor models on Intel Simics:
 
-- **`rv32-atomic`**: core de un solo ciclo. Cada llamada a `execute()` extrae, decodifica, ejecuta y escribe una instrucción completa.
-- **`rv32-pipeline`**: core segmentado de cuatro etapas (IF, ID, EX y WB), con registros de pipeline, *forwarding* de EX/WB a EX y *flush* de dos ciclos en saltos tomados.
+- **`rv32-atomic`**: single-cycle core. Each call to `execute()` fetches, decodes, executes and writes back one full instruction.
+- **`rv32-pipeline`**: four-stage pipelined core (IF, ID, EX and WB), with pipeline registers, forwarding from EX/WB to EX, and a two-cycle flush on taken branches and jumps.
 
-Los dos cores soportan el mismo subconjunto de 30 instrucciones: aritméticas y lógicas tipo R e I, `lui`, `auipc`, los seis saltos condicionales, `jal`, `jalr` y `ebreak` para terminar. Con el mismo programa, los dos dejan exactamente los mismos registros; solo cambia la cantidad de ciclos.
+Both cores support the same subset of 30 instructions: R-type and I-type arithmetic and logic, `lui`, `auipc`, the six conditional branches, `jal`, `jalr`, and `ebreak` to end the program. Given the same program, both cores leave exactly the same register state; only the cycle count changes.
 
-## Lo que no incluye este repositorio
+## Language
 
-Los modelos se apoyan en el **framework `cosim-*` de Intel Simics** (`cosim-core.c`, `cosim-cycle.c`, etc.) y en la plantilla del curso (`rv32-core.c`, `rv32-helpers.c`, `module_load.py`, los scripts `.simics` y los archivos de compilación). Ese material es propiedad de Intel y se distribuye bajo su licencia, así que **no se incluye aquí**. Este repositorio contiene solo el código y las pruebas que escribimos nosotros, así que no compila por sí solo: hay que copiarlo dentro de un proyecto de Simics creado con la plantilla del curso.
+The source code comments, the test programs and both reports are written in **Spanish**, because the course is taught in Spanish at the University of Costa Rica. This README is in English so the project is easier to follow for a wider audience.
 
-Tampoco se incluye el programa de prueba `all-instructions.txt`, que fue provisto por el profesor.
+## What this repository does not include
 
-## Contenido
+The models are built on top of Intel Simics' **`cosim-*` framework** (`cosim-core.c`, `cosim-cycle.c`, etc.) and on the course template (`rv32-core.c`, `rv32-helpers.c`, `module_load.py`, the `.simics` scripts and the build files). That material is owned by Intel and distributed under its license, so it is **not included here**. This repository only contains the code and tests we wrote, so it does not build on its own: it has to be copied into a Simics project created from the course template.
+
+The `all-instructions.txt` test program is not included either, because it was provided by the professor.
+
+## Contents
 
 ```
 modules/
   rv32-atomic/
-    rv32-atomic.c            decodificación y execute() del core de un ciclo
-    txt_loader.py            ensamblador RV32I -> código máquina
+    rv32-atomic.c            decoding and execute() for the single-cycle core
+    txt_loader.py            RV32I assembler -> machine code
   rv32-pipeline/
-    rv32-pipeline.c          las cuatro etapas, forwarding, flush y execute()
-    rv32-core-pipeline.h     registros de pipeline (lo agregado a rv32-core.h)
-    txt_loader.py            mismo ensamblador
-targets/rv32i/programs/      programas de prueba con los valores esperados en comentarios
-run-tests.ps1                corre todas las pruebas en los dos cores y compara resultados
+    rv32-pipeline.c          the four stages, forwarding, flush and execute()
+    rv32-core-pipeline.h     pipeline registers (what we added to rv32-core.h)
+    txt_loader.py            same assembler
+targets/rv32i/programs/      test programs, with expected values in comments
+run-tests.ps1                runs every test on both cores and compares the results
 informes/
-  etapa1-investigacion-riscv.pdf   Etapa 1: investigación de RISC-V y RV32I
-  etapa2-informe-final.pdf         Etapa 2: diseños, plan de verificación y resultados
+  etapa1-investigacion-riscv.pdf   Stage 1: research on RISC-V and RV32I
+  etapa2-informe-final.pdf         Stage 2: designs, verification plan and results
 ```
 
-En `rv32-atomic.c` y `rv32-pipeline.c` falta la función `rv32_disassemble()`, que viene de la plantilla; para compilar hay que agregarla de nuevo al final del archivo.
+`rv32-atomic.c` and `rv32-pipeline.c` are missing the `rv32_disassemble()` function, which comes from the template; to build, add it back at the end of each file.
 
-## Cómo usarlo
+## How to use it
 
-1. Crear un proyecto de Simics con la plantilla `rv32` del curso.
-2. Copiar `modules/` y `targets/rv32i/programs/` encima del proyecto. En el core segmentado, agregar a `rv32-core.h` el contenido de `rv32-core-pipeline.h`.
-3. Compilar y correr las pruebas desde la raíz del proyecto:
+1. Create a Simics project from the course's `rv32` template.
+2. Copy `modules/` and `targets/rv32i/programs/` over the project. For the pipelined core, add the contents of `rv32-core-pipeline.h` to `rv32-core.h`.
+3. Build and run the tests from the project root:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run-tests.ps1
 ```
 
-Para ver el código máquina de un programa sin abrir Simics:
+To see a program's machine code without opening Simics:
 
 ```
 python modules/rv32-atomic/txt_loader.py targets/rv32i/programs/mixed-stress.txt
 ```
 
-## Resultados
+## Results
 
-Las 8 pruebas incluidas pasan en los dos cores. En el pipeline, los ciclos cumplen `ciclos = pasos + 3 + 2 × saltos tomados`.
+All 8 included tests pass on both cores. On the pipeline, the cycle count follows `cycles = steps + 3 + 2 × taken branches/jumps`.
 
-| Programa | pc final | Pasos | Ciclos (un ciclo) | Ciclos (pipeline) |
+| Program | Final pc | Steps | Cycles (single-cycle) | Cycles (pipeline) |
 |---|---|---|---|---|
 | pipeline-nodep | 0x3c | 16 | 16 | 19 |
 | single-cycle-u | 0x38 | 15 | 15 | 18 |
@@ -65,11 +69,11 @@ Las 8 pruebas incluidas pasan en los dos cores. En el pipeline, los ciclos cumpl
 | mixed-stress | 0xe0 | 117 | 117 | 184 |
 | illegal-end | 0x0c | 3 | 3 | 7 |
 
-## Autores y créditos
+## Authors and credits
 
-- **Isaías Alfaro** ([@IsaiasAlfa](https://github.com/IsaiasAlfa)): el core segmentado completo, el ensamblador en Python (`txt_loader.py`), las instrucciones U, B y J del core de un ciclo, la refactorización modular del core de un ciclo y la prueba de estrés (`mixed-stress.txt`).
-- **Gabriel Bermúdez Vásquez** ([@rabixRos25](https://github.com/rabixRos25)): en el core de un ciclo, la extracción de instrucciones, `addi`, `ebreak` y las instrucciones tipo R e I, junto con sus pruebas (`single-cycle-r.txt` y `single-cycle-i.txt`).
+- **Isaías Alfaro** ([@IsaiasAlfa](https://github.com/IsaiasAlfa)): the full pipelined core, the Python assembler (`txt_loader.py`), the U, B and J instructions of the single-cycle core, the modular refactoring of the single-cycle core, and the stress test (`mixed-stress.txt`).
+- **Gabriel Bermúdez Vásquez** ([@rabixRos25](https://github.com/rabixRos25)): in the single-cycle core, instruction fetch, `addi`, `ebreak`, and the R-type and I-type instructions, along with their tests (`single-cycle-r.txt` and `single-cycle-i.txt`).
 
-Profesor del curso: Leonardo Villalobos Arias.
+Course professor: Leonardo Villalobos Arias.
 
-Durante el desarrollo se usó Claude (Anthropic) para explicaciones, revisión de código, diseño de programas de prueba y redacción del informe; el código de los cores lo escribimos nosotros. El detalle está en el anexo de uso de IA de cada informe.
+Claude (Anthropic) was used during development for explanations, code review, test program design and report drafting; we wrote the core code ourselves. The details are in the AI-use annex of each report.
